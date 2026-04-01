@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🐱 猫ミームジェネレーター</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&family=M+PLUS+Rounded+1c:wght@700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#12121e;--panel:#1c1c30;--accent:#ff5f6d;--accent2:#ffd93d;--accent3:#6bcb77;
+  --text:#eee;--border:rgba(255,255,255,0.1);
+}
+body{background:var(--bg);color:var(--text);font-family:'M PLUS Rounded 1c',sans-serif;
+  min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:16px 20px 30px}
+h1{font-family:'Zen Maru Gothic',sans-serif;font-size:2rem;font-weight:900;
+  color:var(--accent2);text-shadow:3px 3px 0 var(--accent);margin-bottom:16px;letter-spacing:.06em}
+.layout{display:flex;gap:18px;width:100%;max-width:1200px;align-items:flex-start}
+
+/* ===== サイドパネル ===== */
+.panel{width:280px;flex-shrink:0;background:var(--panel);border-radius:14px;
+  padding:18px;border:1px solid var(--border)}
+.panel h2{font-size:.9rem;color:var(--accent2);margin-bottom:12px;font-weight:900;letter-spacing:.05em}
+label{display:block;font-size:.78rem;color:#888;margin-bottom:4px;margin-top:10px}
+input[type=text],input[type=password],select{width:100%;background:rgba(255,255,255,0.06);
+  border:1px solid var(--border);border-radius:8px;color:white;padding:9px 12px;
+  font-size:.9rem;font-family:inherit;outline:none;transition:border-color .2s}
+input:focus,select:focus{border-color:var(--accent2)}
+select option{background:#1c1c30}
+button{font-family:inherit;font-weight:900;border:none;border-radius:10px;cursor:pointer;transition:all .15s}
+.btn-gen{width:100%;margin-top:14px;padding:13px;background:var(--accent);color:white;
+  font-size:1rem;letter-spacing:.05em;box-shadow:0 4px 0 #b0000f}
+.btn-gen:hover{transform:translateY(-2px);box-shadow:0 6px 0 #b0000f}
+.btn-gen:active{transform:translateY(2px);box-shadow:0 2px 0 #b0000f}
+.btn-gen:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:0 4px 0 #b0000f}
+.play-row{display:flex;gap:8px;margin-top:12px}
+.btn-play{flex:1;padding:9px;background:var(--accent3);color:#111;font-size:.9rem;border-radius:8px}
+.btn-play:hover{filter:brightness(1.1)}
+.btn-stop{flex:1;padding:9px;background:rgba(255,255,255,0.09);color:white;font-size:.9rem;border-radius:8px}
+.btn-stop:hover{background:rgba(255,255,255,0.15)}
+.btn-bgm{width:100%;margin-top:6px;padding:7px;background:rgba(255,211,61,.1);color:var(--accent2);
+  font-size:.82rem;border:1px solid rgba(255,211,61,.25);border-radius:8px}
+.btn-bgm:hover{background:rgba(255,211,61,.18)}
+.scene-list{margin-top:14px}
+.slist-title{font-size:.75rem;color:#666;margin-bottom:6px}
+.sitem{padding:7px 10px;margin-bottom:3px;border-radius:7px;font-size:.78rem;color:#aaa;
+  background:rgba(255,255,255,0.03);cursor:pointer;border:1px solid transparent;transition:all .15s}
+.sitem.active{background:rgba(255,211,61,.12);border-color:rgba(255,211,61,.35);color:white}
+.sitem:hover{background:rgba(255,255,255,0.07)}
+
+/* ===== プレビューエリア ===== */
+.preview-wrap{flex:1;display:flex;flex-direction:column;gap:10px;min-width:0}
+.preview-outer{position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;
+  border:2px solid var(--border);box-shadow:0 16px 48px rgba(0,0,0,.6)}
+#preview{position:relative;width:100%;height:100%;overflow:hidden}
+
+/* ===== 背景シーン ===== */
+.bg{position:absolute;inset:0;transition:opacity .4s}
+
+/* 自宅 */
+.bg-home{background:linear-gradient(180deg,#c9e8ff 0%,#c9e8ff 45%,#e8c9a0 45%,#d4a878 100%)}
+.bg-home .deco-win{position:absolute;left:8%;top:8%;width:16%;aspect-ratio:1;
+  background:rgba(255,255,255,.55);border:3px solid #ccc;border-radius:3px}
+.bg-home .deco-win::after{content:'';position:absolute;inset:0;
+  background:linear-gradient(180deg,#87ceeb 0%,#87ceeb 60%,#6a8f4c 60%)}
+.bg-home .deco-floor{position:absolute;bottom:0;left:0;right:0;height:45%;
+  background:linear-gradient(180deg,#d4a878 0%,#c49060 100%)}
+.bg-home .deco-wall-l{position:absolute;left:0;top:0;bottom:55%;
+  background:rgba(255,255,255,.04);width:3px}
+
+/* 学校 */
+.bg-school{background:linear-gradient(180deg,#e8f0ff 0%,#e8f0ff 40%,#c8b69f 40%,#b8a68f 100%)}
+.bg-school .deco-board{position:absolute;left:15%;top:8%;width:60%;height:35%;
+  background:#2d5016;border:6px solid #8B6914;border-radius:4px}
+.bg-school .deco-board::after{content:'📚 勉強中...';color:rgba(255,255,255,.4);
+  font-size:1.2vw;display:flex;align-items:center;justify-content:center;height:100%;font-family:inherit}
+
+/* 職場 */
+.bg-office{background:linear-gradient(135deg,#0d1117 0%,#161b22 50%,#0d1117 100%)}
+.bg-office .deco-monitor{position:absolute;left:50%;top:15%;transform:translateX(-50%);
+  width:40%;aspect-ratio:16/9;background:#0a0a1a;border:4px solid #333;border-radius:4px}
+.bg-office .deco-monitor::before{content:'💻';font-size:3vw;display:flex;
+  align-items:center;justify-content:center;height:100%}
+.bg-office .deco-desk{position:absolute;bottom:22%;left:10%;right:10%;height:8%;
+  background:#2c2c3e;border-radius:4px;border-top:3px solid #3c3c4e}
+
+/* 電車 */
+.bg-train{background:linear-gradient(180deg,#2c3e50 0%,#34495e 100%)}
+.bg-train .deco-win1{position:absolute;right:5%;top:10%;width:28%;height:42%;
+  border:5px solid #555;border-radius:8px;overflow:hidden;background:#87ceeb}
+.bg-train .deco-win1::after{content:'🌆';font-size:3vw;display:flex;align-items:center;
+  justify-content:center;height:100%;animation:trainScroll 2s linear infinite}
+.bg-train .deco-strap{position:absolute;top:0;left:30%;width:3px;height:25%;
+  background:#888;border-radius:2px}
+.bg-train .deco-strap::after{content:'';position:absolute;bottom:-8px;left:-6px;width:15px;height:10px;
+  border:3px solid #888;border-radius:3px}
+@keyframes trainScroll{0%{letter-spacing:0}50%{letter-spacing:2px}100%{letter-spacing:0}}
+
+/* 屋外 */
+.bg-outside{background:linear-gradient(180deg,#4facde 0%,#b8e3f7 55%,#5db35d 55%,#3a8a3a 100%)}
+.bg-outside .deco-cloud1{position:absolute;top:8%;left:10%;font-size:3.5vw;
+  animation:cloudDrift 8s ease-in-out infinite}
+.bg-outside .deco-cloud2{position:absolute;top:15%;right:15%;font-size:2.5vw;
+  animation:cloudDrift 12s ease-in-out infinite reverse}
+.bg-outside .deco-sun{position:absolute;top:6%;right:8%;font-size:3vw}
+@keyframes cloudDrift{0%,100%{transform:translateX(0)}50%{transform:translateX(12px)}}
+
+/* ===== 猫キャラクター ===== */
+.cat-wrap{position:absolute;bottom:12%;left:50%;transform:translateX(-50%);
+  width:17%;display:flex;flex-direction:column;align-items:center;z-index:10}
+.cat-svg{width:100%;filter:drop-shadow(0 6px 12px rgba(0,0,0,.45))}
+.cat-svg svg{width:100%;height:auto}
+
+/* 吹き出し */
+.bubble{position:absolute;background:white;border-radius:14px;padding:8px 14px;
+  font-size:clamp(11px,1.8vw,20px);font-weight:900;color:#222;white-space:nowrap;
+  box-shadow:0 3px 10px rgba(0,0,0,.3);border:2.5px solid #333;z-index:25;
+  bottom:calc(12% + 22%);left:50%;transform:translateX(-50%)}
+.bubble::after{content:'';position:absolute;bottom:-12px;left:50%;transform:translateX(-50%);
+  border:6px solid transparent;border-top-color:#333}
+.bubble::before{content:'';position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);
+  border:5px solid transparent;border-top-color:white;z-index:1}
+
+/* 上部テキスト */
+.toptext{position:absolute;top:0;left:0;right:0;padding:14px 20px;
+  background:linear-gradient(180deg,rgba(0,0,0,.75) 0%,transparent 100%);
+  font-size:clamp(14px,2.3vw,26px);font-weight:900;color:white;
+  text-shadow:2px 2px 4px rgba(0,0,0,.9);letter-spacing:.05em;z-index:20;
+  font-family:'Zen Maru Gothic',sans-serif}
+
+/* バッジ */
+.badge-emotion{position:absolute;top:10px;left:14px;background:rgba(0,0,0,.55);
+  padding:3px 9px;border-radius:16px;font-size:clamp(10px,1vw,13px);color:rgba(255,255,255,.85);z-index:30}
+.badge-count{position:absolute;top:10px;right:14px;background:rgba(0,0,0,.55);
+  padding:3px 9px;border-radius:16px;font-size:clamp(10px,1vw,13px);color:rgba(255,255,255,.75);z-index:30}
+
+/* フェード */
+.fade-overlay{position:absolute;inset:0;background:black;z-index:50;
+  pointer-events:none;opacity:0;transition:opacity .28s}
+.fade-overlay.on{opacity:1}
+
+/* プログレスバー */
+.pbar-wrap{position:absolute;bottom:0;left:0;right:0;height:4px;background:rgba(255,255,255,.15);z-index:40}
+.pbar{height:100%;background:var(--accent2);transition:width linear}
+
+/* アニメーション定義 */
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+@keyframes dance{0%,100%{transform:translateX(0) rotate(0deg)}
+  25%{transform:translateX(-10px) rotate(-10deg)}75%{transform:translateX(10px) rotate(10deg)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}
+  40%{transform:translateX(6px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+@keyframes cry{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(4px) scale(.97)}}
+@keyframes nervous{0%,100%{transform:rotate(0)}25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+@keyframes angry{0%,100%{transform:scale(1)}15%{transform:scale(1.08) rotate(-2deg)}
+  35%{transform:scale(1.08) rotate(2deg)}55%{transform:scale(1.08) rotate(-2deg)}
+  75%{transform:scale(1.08) rotate(2deg)}90%{transform:scale(1)}}
+
+.anim-happy{animation:bounce .6s ease-in-out infinite}
+.anim-dancing{animation:dance .5s ease-in-out infinite}
+.anim-sad{animation:cry 1.8s ease-in-out infinite}
+.anim-crying{animation:cry .7s ease-in-out infinite}
+.anim-angry{animation:angry .4s ease-in-out infinite}
+.anim-surprised{animation:shake .25s ease-in-out 4}
+.anim-nervous{animation:nervous .3s ease-in-out infinite}
+.anim-sleeping{animation:breathe 2.2s ease-in-out infinite}
+
+/* ===== タイムラインバー ===== */
+.timeline-bar{display:flex;align-items:center;gap:8px;padding:8px 12px;
+  background:var(--panel);border-radius:8px;border:1px solid var(--border)}
+.tdots{display:flex;gap:5px;flex:1}
+.tdot{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.18);cursor:pointer;transition:all .2s}
+.tdot.active{background:var(--accent2);transform:scale(1.5)}
+.tdot.done{background:rgba(255,211,61,.38)}
+
+/* ===== ステータス ===== */
+.status{text-align:center;padding:6px;font-size:.85rem;color:#777;min-height:32px}
+.status.loading{color:var(--accent2)}
+.status.error{color:var(--accent)}
+
+/* ===== スクロールバー ===== */
+.scene-list{max-height:220px;overflow-y:auto}
+.scene-list::-webkit-scrollbar{width:4px}
+.scene-list::-webkit-scrollbar-track{background:transparent}
+.scene-list::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:4px}
+</style>
+</head>
+<body>
+<h1>🐱 猫ミームジェネレーター</h1>
+<div class="layout">
+
+  <!-- ===== サイドパネル ===== -->
+  <div class="panel">
+    <h2>⚙️ 設定</h2>
+    <label>Anthropic APIキー</label>
+    <input type="password" id="apiKey" placeholder="sk-ant-...">
+    <label>テーマ（あるあるネタ）</label>
+    <input type="text" id="theme" value="月曜日の朝あるある" placeholder="例：テスト前夜、飲み会翌日...">
+    <label>猫の名前</label>
+    <input type="text" id="catName" value="みけ">
+    <label>シーン数</label>
+    <select id="sceneCount">
+      <option value="5">5シーン（短め）</option>
+      <option value="7" selected>7シーン（標準）</option>
+      <option value="9">9シーン（長め）</option>
+    </select>
+    <button class="btn-gen" id="btnGen" onclick="generate()">✨ シーン生成</button>
+    <div class="play-row">
+      <button class="btn-play" onclick="playAll()">▶ 再生</button>
+      <button class="btn-stop" onclick="stopPlay()">⏹ 停止</button>
+    </div>
+    <button class="btn-bgm" id="btnBgm" onclick="toggleBGM()">🎵 BGM オン/オフ</button>
+    <div class="scene-list" id="sceneList"></div>
+  </div>
+
+  <!-- ===== プレビュー ===== -->
+  <div class="preview-wrap">
+    <div class="preview-outer">
+      <div id="preview">
+        <!-- 背景 -->
+        <div id="bgEl" class="bg bg-home">
+          <div class="deco-win"></div>
+          <div class="deco-floor"></div>
+        </div>
+        <!-- 猫 -->
+        <div class="cat-wrap" id="catWrap">
+          <div class="cat-svg" id="catSvg"></div>
+        </div>
+        <!-- 吹き出し -->
+        <div class="bubble" id="bubble" style="display:none"></div>
+        <!-- テキスト -->
+        <div class="toptext" id="toptext">テーマを入力してシーンを生成してください</div>
+        <!-- バッジ -->
+        <div class="badge-emotion" id="badgeEmo"></div>
+        <div class="badge-count" id="badgeCnt"></div>
+        <!-- フェード -->
+        <div class="fade-overlay" id="fade"></div>
+        <!-- プログレス -->
+        <div class="pbar-wrap"><div class="pbar" id="pbar" style="width:0%"></div></div>
+      </div>
+    </div>
+    <div class="timeline-bar">
+      <span style="font-size:.78rem;color:#666;white-space:nowrap">シーン</span>
+      <div class="tdots" id="tdots"></div>
+    </div>
+    <div class="status" id="status">テーマを入力して「シーン生成」を押してください</div>
+  </div>
+</div>
+
+<script>
+// ====================================================
+// 猫SVG定義（感情別）
+// ====================================================
+const BC = '#E8894A'; // body color
+const SC = '#C0622F'; // shadow
+const EC = '#5D3A1A'; // eye/mouth color
+
+function cat(eL, eR, mouth, extras='', arms='mid') {
+  const armMid = `<ellipse cx="25" cy="116" rx="14" ry="11" fill="${BC}"/>
+    <ellipse cx="95" cy="116" rx="14" ry="11" fill="${BC}"/>`;
+  const armUp = `<ellipse cx="20" cy="100" rx="12" ry="15" fill="${BC}" transform="rotate(-15,20,100)"/>
+    <ellipse cx="100" cy="100" rx="12" ry="15" fill="${BC}" transform="rotate(15,100,100)"/>`;
+  const armDown = `<ellipse cx="26" cy="122" rx="13" ry="10" fill="${BC}"/>
+    <ellipse cx="94" cy="122" rx="13" ry="10" fill="${BC}"/>`;
+  const arm = arms==='up'?armUp:arms==='down'?armDown:armMid;
+  return `<svg viewBox="0 0 120 158" xmlns="http://www.w3.org/2000/svg">
+  <ellipse cx="60" cy="110" rx="33" ry="29" fill="${BC}"/>
+  <ellipse cx="52" cy="118" rx="10" ry="7" fill="${SC}" opacity=".25"/>
+  <circle cx="60" cy="56" r="31" fill="${BC}"/>
+  <polygon points="30,37 18,9 46,25" fill="${BC}"/>
+  <polygon points="33,33 24,14 43,24" fill="#FFB8C6"/>
+  <polygon points="90,37 102,9 74,25" fill="${BC}"/>
+  <polygon points="87,33 96,14 77,24" fill="#FFB8C6"/>
+  ${eL}${eR}${mouth}
+  <ellipse cx="44" cy="63" rx="7" ry="4.5" fill="#FFB8C6" opacity=".65"/>
+  <ellipse cx="76" cy="63" rx="7" ry="4.5" fill="#FFB8C6" opacity=".65"/>
+  <line x1="20" y1="56" x2="42" y2="60" stroke="#ccc" stroke-width="1.5"/>
+  <line x1="20" y1="63" x2="42" y2="64" stroke="#ccc" stroke-width="1.5"/>
+  <line x1="78" y1="60" x2="100" y2="56" stroke="#ccc" stroke-width="1.5"/>
+  <line x1="78" y1="64" x2="100" y2="63" stroke="#ccc" stroke-width="1.5"/>
+  ${arm}
+  <ellipse cx="40" cy="140" rx="16" ry="11" fill="${BC}"/>
+  <ellipse cx="80" cy="140" rx="16" ry="11" fill="${BC}"/>
+  <path d="M93,112 Q120,92 112,64" stroke="${BC}" stroke-width="7" fill="none" stroke-linecap="round"/>
+  ${extras}
+  </svg>`;
+}
+
+const CATS = {
+  happy: cat(
+    `<path d="M43,51 Q50,43 57,51" stroke="${EC}" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+    `<path d="M63,51 Q70,43 77,51" stroke="${EC}" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+    `<path d="M49,70 Q60,80 71,70" stroke="${EC}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
+    `<text x="85" y="28" font-size="17" fill="#FFD700">♪</text>`, 'up'),
+  sad: cat(
+    `<path d="M44,53 Q50,47 56,53" stroke="${EC}" stroke-width="3" fill="none"/>
+     <line x1="37" y1="42" x2="48" y2="47" stroke="${EC}" stroke-width="2.5"/>`,
+    `<path d="M64,53 Q70,47 76,53" stroke="${EC}" stroke-width="3" fill="none"/>
+     <line x1="83" y1="42" x2="72" y2="47" stroke="${EC}" stroke-width="2.5"/>`,
+    `<path d="M49,73 Q60,67 71,73" stroke="${EC}" stroke-width="2.5" fill="none"/>`, '', 'down'),
+  crying: cat(
+    `<path d="M44,53 Q50,47 56,53" stroke="${EC}" stroke-width="3" fill="none"/>
+     <line x1="36" y1="41" x2="48" y2="47" stroke="${EC}" stroke-width="3"/>`,
+    `<path d="M64,53 Q70,47 76,53" stroke="${EC}" stroke-width="3" fill="none"/>
+     <line x1="84" y1="41" x2="72" y2="47" stroke="${EC}" stroke-width="3"/>`,
+    `<path d="M50,75 Q60,68 70,75" stroke="${EC}" stroke-width="2.5" fill="none"/>`,
+    `<ellipse cx="43" cy="74" rx="3.5" ry="9" fill="#60B4FF" opacity=".8"/>
+     <ellipse cx="77" cy="74" rx="3.5" ry="9" fill="#60B4FF" opacity=".8"/>
+     <ellipse cx="40" cy="90" rx="5" ry="5" fill="#60B4FF" opacity=".55"/>
+     <ellipse cx="80" cy="90" rx="5" ry="5" fill="#60B4FF" opacity=".55"/>`, 'down'),
+  angry: cat(
+    `<circle cx="50" cy="52" r="7" fill="${EC}"/><circle cx="53" cy="50" r="3" fill="white"/>
+     <line x1="35" y1="43" x2="50" y2="48" stroke="${EC}" stroke-width="3"/>`,
+    `<circle cx="70" cy="52" r="7" fill="${EC}"/><circle cx="73" cy="50" r="3" fill="white"/>
+     <line x1="85" y1="43" x2="70" y2="48" stroke="${EC}" stroke-width="3"/>`,
+    `<path d="M48,72 L60,65 L72,72" stroke="${EC}" stroke-width="2.5" fill="none"/>`,
+    `<text x="86" y="28" font-size="18" fill="#FF3333">！</text>
+     <text x="93" y="43" font-size="13" fill="#FF3333">！</text>`, 'mid'),
+  surprised: cat(
+    `<circle cx="50" cy="52" r="8.5" fill="white" stroke="${EC}" stroke-width="2"/>
+     <circle cx="51" cy="52" r="4" fill="${EC}"/>`,
+    `<circle cx="70" cy="52" r="8.5" fill="white" stroke="${EC}" stroke-width="2"/>
+     <circle cx="71" cy="52" r="4" fill="${EC}"/>`,
+    `<circle cx="60" cy="72" r="5.5" fill="none" stroke="${EC}" stroke-width="2.5"/>`,
+    `<text x="86" y="24" font-size="18">😲</text>`, 'up'),
+  dancing: cat(
+    `<path d="M43,51 Q50,43 57,51" stroke="${EC}" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+    `<path d="M63,51 Q70,43 77,51" stroke="${EC}" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+    `<path d="M49,70 Q60,80 71,70" stroke="${EC}" stroke-width="2.5" fill="none"/>`,
+    `<text x="5" y="22" font-size="13" fill="#FFD700">♪</text>
+     <text x="87" y="30" font-size="18" fill="#FF69B4">♫</text>`, 'up'),
+  nervous: cat(
+    `<circle cx="50" cy="52" r="5.5" fill="${EC}"/>`,
+    `<circle cx="70" cy="52" r="5.5" fill="${EC}"/>`,
+    `<path d="M49,72 Q55,66 60,72 Q65,66 71,72" stroke="${EC}" stroke-width="2" fill="none"/>`,
+    `<text x="82" y="30" font-size="15" fill="#60B4FF">💧</text>`, 'down'),
+  sleeping: cat(
+    `<path d="M42,53 Q50,58 58,53" stroke="${EC}" stroke-width="2.5" fill="none"/>`,
+    `<path d="M62,53 Q70,58 78,53" stroke="${EC}" stroke-width="2.5" fill="none"/>`,
+    `<path d="M51,70 Q60,76 69,70" stroke="${EC}" stroke-width="2" fill="none"/>`,
+    `<text x="78" y="34" font-size="12" fill="#aaa">z</text>
+     <text x="86" y="24" font-size="16" fill="#aaa">z</text>
+     <text x="96" y="15" font-size="20" fill="#aaa">Z</text>`, 'mid'),
+};
+
+// 背景HTML（デコ要素）
+const BG_DECO = {
+  home: `<div class="deco-win"></div><div class="deco-floor"></div>`,
+  school: `<div class="deco-board"></div>`,
+  office: `<div class="deco-monitor"></div><div class="deco-desk"></div>`,
+  train: `<div class="deco-win1"></div><div class="deco-strap"></div>`,
+  outside: `<div class="deco-cloud1">☁️</div><div class="deco-cloud2">☁️</div><div class="deco-sun">☀️</div>`,
+};
+
+const EMO_LABEL = {
+  happy:'😊 ハッピー', sad:'😢 かなしい', crying:'😭 大泣き',
+  angry:'😡 おこ', surprised:'😲 びっくり', dancing:'💃 ダンス',
+  nervous:'😰 あわあわ', sleeping:'😴 ねむい'
+};
+
+// ====================================================
+// アプリ状態
+// ====================================================
+let scenes=[], cur=0, playing=false, playTmr=null, bgmOn=false;
+let actx=null, bgmHandle=null;
+
+// 初期猫表示
+document.getElementById('catSvg').innerHTML = CATS.sleeping;
+document.getElementById('catWrap').className = 'cat-wrap anim-sleeping';
+
+// ====================================================
+// BGM (Web Audio オシレーター)
+// ====================================================
+function initACtx(){
+  if(!actx) actx=new(window.AudioContext||window.webkitAudioContext)();
+  if(actx.state==='suspended') actx.resume();
+}
+function startBGM(){
+  initACtx();
+  if(bgmHandle) return;
+  const notes=[261.63,293.66,329.63,349.23,392,440,493.88,523.25];
+  const mel=[0,2,4,5,7,5,4,2,0,2,4,7,5,4,2,0,7,5,4,2,4,5,7,5];
+  const mg=actx.createGain(); mg.gain.value=0.07; mg.connect(actx.destination);
+  let t=actx.currentTime, running=true;
+  const beat=0.22;
+  function sched(){
+    if(!running) return;
+    for(let i=0;i<mel.length;i++){
+      const o=actx.createOscillator(), g=actx.createGain();
+      o.type='triangle'; o.frequency.value=notes[mel[i]];
+      g.gain.setValueAtTime(0,t+i*beat);
+      g.gain.linearRampToValueAtTime(0.4,t+i*beat+0.04);
+      g.gain.linearRampToValueAtTime(0,t+i*beat+beat-0.04);
+      o.connect(g); g.connect(mg);
+      o.start(t+i*beat); o.stop(t+i*beat+beat);
+    }
+    t+=mel.length*beat;
+    bgmHandle._tid=setTimeout(sched,(mel.length*beat-0.4)*1000);
+  }
+  bgmHandle={gain:mg,_tid:null,stop:()=>{running=false;clearTimeout(bgmHandle._tid);
+    mg.gain.linearRampToValueAtTime(0,actx.currentTime+0.3)}};
+  sched();
+}
+function stopBGM(){if(bgmHandle){bgmHandle.stop();bgmHandle=null;}}
+function toggleBGM(){
+  bgmOn=!bgmOn;
+  document.getElementById('btnBgm').textContent=bgmOn?'🎵 BGM オン ✓':'🎵 BGM オン/オフ';
+  bgmOn?startBGM():stopBGM();
+}
+
+// ====================================================
+// 効果音
+// ====================================================
+function sfx(type){
+  initACtx();
+  const o=actx.createOscillator(), g=actx.createGain();
+  o.connect(g); g.connect(actx.destination);
+  g.gain.value=0.25;
+  const T=actx.currentTime;
+  if(type==='happy'){
+    o.type='sine';o.frequency.setValueAtTime(523,T);o.frequency.linearRampToValueAtTime(880,T+.2);
+    g.gain.linearRampToValueAtTime(0,T+.3);o.start();o.stop(T+.3);
+  }else if(type==='sad'){
+    o.type='sine';o.frequency.setValueAtTime(440,T);o.frequency.linearRampToValueAtTime(220,T+.45);
+    g.gain.linearRampToValueAtTime(0,T+.5);o.start();o.stop(T+.5);
+  }else if(type==='surprised'){
+    o.type='sawtooth';o.frequency.setValueAtTime(180,T);o.frequency.linearRampToValueAtTime(900,T+.12);
+    g.gain.linearRampToValueAtTime(0,T+.2);o.start();o.stop(T+.2);
+  }else if(type==='pop'){
+    o.type='sine';o.frequency.setValueAtTime(900,T);o.frequency.linearRampToValueAtTime(400,T+.1);
+    g.gain.linearRampToValueAtTime(0,T+.15);o.start();o.stop(T+.15);
+  }else{
+    o.type='sine';o.frequency.value=440;
+    g.gain.linearRampToValueAtTime(0,T+.1);o.start();o.stop(T+.1);
+  }
+}
+
+// ====================================================
+// シーン生成
+// ====================================================
+async function generate(){
+  const apiKey=document.getElementById('apiKey').value.trim();
+  const theme=document.getElementById('theme').value.trim();
+  const catName=document.getElementById('catName').value.trim()||'\u307f\u3051';
+  const cnt=parseInt(document.getElementById('sceneCount').value);
+  if(!apiKey){setStatus('\u30a2\u30d4\u30fcAPI\u30ad\u30fc\u3092\u5165\u529b\u3057\u3066\u304f\u3060\u3055\u3044','error');return;}
+  if(!theme){setStatus('\u30c6\u30fc\u30de\u3092\u5165\u529b\u3057\u3066\u304f\u3060\u3055\u3044','error');return;}
+  const btn=document.getElementById('btnGen');
+  btn.disabled=true; stopPlay();
+  setStatus('\u2728 \u30b7\u30ca\u30ea\u30aa\u3092\u751f\u6210\u4e2d...','loading');
+
+  const prompt=`\u3042\u306a\u305f\u306f\u731b\u30df\u30fc\u30e0\u52d5\u753b\u306e\u30b7\u30ca\u30ea\u30aa\u30e9\u30a4\u30bf\u30fc\u3067\u3059\u3002
+\u30c6\u30fc\u30de:\u300c${theme}\u300d
+\u4e3b\u4eba\u516c\u306e\u731b\u306e\u540d\u524d:\u300c${catName}\u300d
+\u30b7\u30fc\u30f3\u6570: ${cnt}\u30b7\u30fc\u30f3
+
+\u4ee5\u4e0b\u306eJSON\u30d5\u30a9\u30fc\u30de\u30c3\u30c8\u3067${cnt}\u30b7\u30fc\u30f3\u306e\u30b7\u30ca\u30ea\u30aa\u3092\u751f\u6210\u3057\u3066\u304f\u3060\u3055\u3044\u3002
+JSON\u306e\u307f\u3092\u8fd4\u3057\u3001\u30de\u30fc\u30af\u30c0\u30a6\u30f3\u30b3\u30fc\u30c9\u30d6\u30ed\u30c3\u30af\u3084\u8aac\u660e\u6587\u306f\u4e00\u5207\u542b\u3081\u306a\u3044\u3067\u304f\u3060\u3055\u3044\u3002
+
+{
+  "title": "\u52d5\u753b\u30bf\u30a4\u30c8\u30eb\uff0820\u6587\u5b57\u4ee5\u5185\uff09",
+  "scenes": [
+    {
+      "id": 1,
+      "background": "home|school|office|train|outside \u306e\u3044\u305a\u308c\u304b",
+      "cat_emotion": "happy|sad|crying|angry|surprised|dancing|nervous|sleeping \u306e\u3044\u305a\u308c\u304b",
+      "top_text": "\u753b\u9762\u4e0a\u90e8\u306e\u30ca\u30ec\u30fc\u30b7\u30e7\u30f3\uff0814\u6587\u5b57\u4ee5\u5185\uff09",
+      "bubble_text": "\u731b\u306e\u5439\u304d\u51fa\u3057\u30bb\u30ea\u30d5\uff0812\u6587\u5b57\u4ee5\u5185\u3001\u306a\u3051\u308c\u3070null\uff09",
+      "sfx": "none|happy|sad|surprised|pop \u306e\u3044\u305a\u308c\u304b",
+      "duration": 3
+    }
+  ]
+}
+
+\u65e5\u672c\u8a9e\u3067\u3001\u7b11\u3048\u308b\u3042\u308b\u3042\u308b\u30cd\u30bf\u3067\u8d77\u627f\u8ee2\u7d50\u306e\u3042\u308b\u69cb\u6210\u306b\u3057\u3066\u304f\u3060\u3055\u3044\u3002`;
+
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':apiKey,'anthropic-version':'2023-06-01'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,
+        messages:[{role:'user',content:prompt}]})
+    });
+    const data=await res.json();
+    if(data.error) throw new Error(data.error.message);
+    const txt=data.content.map(c=>c.text||'').join('');
+    const clean=txt.replace(/```json|```/g,'').trim();
+    const json=JSON.parse(clean);
+    scenes=json.scenes;
+    cur=0;
+    renderList();
+    showScene(0,true);
+    setStatus(`\uD83C\uDFAC \u300c${json.title}\u300d ${scenes.length}\u30b7\u30fc\u30f3\u751f\u6210\u5b8c\u4e86\uff01`,'');
+  }catch(e){
+    setStatus('\u30a8\u30e9\u30fc: '+e.message,'error');
+    console.error(e);
+  }finally{btn.disabled=false;}
+}
+
+// ====================================================
+// シーン表示
+// ====================================================
+function showScene(idx, fast=false){
+  if(!scenes.length) return;
+  cur=((idx%scenes.length)+scenes.length)%scenes.length;
+  const s=scenes[cur];
+  const doShow=()=>{
+    // 背景
+    const bg=document.getElementById('bgEl');
+    bg.className=`bg bg-${s.background}`;
+    bg.innerHTML=BG_DECO[s.background]||'';
+    // 猫
+    const catSvg=document.getElementById('catSvg');
+    const catWrap=document.getElementById('catWrap');
+    catSvg.innerHTML=CATS[s.cat_emotion]||CATS.happy;
+    catWrap.className=`cat-wrap anim-${s.cat_emotion}`;
+    // テキスト
+    document.getElementById('toptext').textContent=s.top_text||'';
+    // 吹き出し
+    const bub=document.getElementById('bubble');
+    if(s.bubble_text){bub.textContent=s.bubble_text;bub.style.display='block';}
+    else bub.style.display='none';
+    // バッジ
+    document.getElementById('badgeEmo').textContent=EMO_LABEL[s.cat_emotion]||'';
+    document.getElementById('badgeCnt').textContent=`${cur+1} / ${scenes.length}`;
+    // タイムライン
+    document.querySelectorAll('.tdot').forEach((d,i)=>{
+      d.classList.remove('active','done');
+      if(i===cur) d.classList.add('active');
+      else if(i<cur) d.classList.add('done');
+    });
+    document.querySelectorAll('.sitem').forEach((el,i)=>{
+      el.classList.toggle('active',i===cur);
+    });
+    // 効果音
+    if(s.sfx&&s.sfx!=='none') sfx(s.sfx);
+    // フェードイン
+    const f=document.getElementById('fade');
+    f.classList.remove('on');
+  };
+  if(fast){doShow();}
+  else{
+    const f=document.getElementById('fade');
+    f.classList.add('on');
+    setTimeout(()=>{doShow();setTimeout(()=>f.classList.remove('on'),40);},280);
+  }
+}
+
+// ====================================================
+// 再生
+// ====================================================
+function playAll(){
+  if(!scenes.length){setStatus('\u5148\u306b\u30b7\u30fc\u30f3\u3092\u751f\u6210\u3057\u3066\u304f\u3060\u3055\u3044','error');return;}
+  initACtx();
+  if(bgmOn) startBGM();
+  playing=true;
+  schedNext();
+}
+function schedNext(){
+  if(!playing) return;
+  showScene(cur);
+  const dur=(scenes[cur]?.duration||3)*1000;
+  const pb=document.getElementById('pbar');
+  pb.style.transition='none'; pb.style.width='0%';
+  requestAnimationFrame(()=>{
+    pb.style.transition=`width ${dur}ms linear`; pb.style.width='100%';
+  });
+  playTmr=setTimeout(()=>{cur=(cur+1)%scenes.length;schedNext();},dur);
+}
+function stopPlay(){
+  playing=false; clearTimeout(playTmr);
+  const pb=document.getElementById('pbar');
+  pb.style.transition='none'; pb.style.width='0%';
+}
+
+// ====================================================
+// リスト描画
+// ====================================================
+function renderList(){
+  const list=document.getElementById('sceneList');
+  const dots=document.getElementById('tdots');
+  list.innerHTML='<div class="slist-title">\uD83D\uDCCB \u30b7\u30fc\u30f3\u4e00\u89a7</div>';
+  dots.innerHTML='';
+  scenes.forEach((s,i)=>{
+    const el=document.createElement('div');
+    el.className='sitem'+(i===cur?' active':'');
+    el.textContent=`${i+1}. ${s.top_text||''} ${EMO_LABEL[s.cat_emotion]||''}`;
+    el.onclick=()=>{stopPlay();showScene(i,true);};
+    list.appendChild(el);
+    const d=document.createElement('div');
+    d.className='tdot'+(i===cur?' active':i<cur?' done':'');
+    d.onclick=()=>{stopPlay();showScene(i,true);};
+    d.title=`\u30b7\u30fc\u30f3${i+1}: ${s.top_text||''}`;
+    dots.appendChild(d);
+  });
+}
+
+function setStatus(msg,type){
+  const el=document.getElementById('status');
+  el.textContent=msg;
+  el.className='status'+(type?' '+type:'');
+}
+</script>
+</body>
+</html>
